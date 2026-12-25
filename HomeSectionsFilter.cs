@@ -12,7 +12,9 @@ public class HomeSectionsFilter : IAsyncResultFilter
     private static readonly Dictionary<string, HomeSection> FilteredActions = new()
     {
         ["UserLibrary.GetLatestMedia"] = HomeSection.RecentlyAdded,
+        ["UserLibrary.GetLatestMediaLegacy"] = HomeSection.RecentlyAdded,
         ["Items.GetResumeItems"] = HomeSection.ContinueWatching,
+        ["Items.GetResumeItemsLegacy"] = HomeSection.ContinueWatching,
         ["TvShows.GetNextUp"] = HomeSection.NextUp
     };
 

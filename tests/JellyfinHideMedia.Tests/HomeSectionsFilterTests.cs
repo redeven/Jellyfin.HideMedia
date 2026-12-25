@@ -31,20 +31,23 @@ public sealed class HomeSectionsFilterTests : IDisposable
 
     public void Dispose() => _harness.Dispose();
 
-    [Fact]
-    public async Task RecentlyAdded_RemovesHiddenMoviesAndEpisodesOfHiddenSeries()
+    [Theory]
+    [InlineData("GetLatestMedia")]
+    [InlineData("GetLatestMediaLegacy")]
+    public async Task RecentlyAdded_RemovesHiddenMoviesAndEpisodesOfHiddenSeries(string action)
     {
         var visibleMovie = Item();
         var visibleEpisode = Item(seriesId: Guid.NewGuid());
         BaseItemDto[] items = [Item(_hiddenMovie), visibleMovie, Item(seriesId: _hiddenSeries), visibleEpisode, Item(_hiddenSeries)];
 
-        var result = await Run("UserLibrary", "GetLatestMedia", items);
+        var result = await Run("UserLibrary", action, items);
 
         Assert.Equal([visibleMovie, visibleEpisode], Assert.IsAssignableFrom<IEnumerable<BaseItemDto>>(result));
     }
 
     [Theory]
     [InlineData("Items", "GetResumeItems")]
+    [InlineData("Items", "GetResumeItemsLegacy")]
     [InlineData("TvShows", "GetNextUp")]
     public async Task PagedSections_RemoveHiddenItemsAndAdjustTheTotal(string controller, string action)
     {
@@ -71,7 +74,9 @@ public sealed class HomeSectionsFilterTests : IDisposable
 
     [Theory]
     [InlineData("UserLibrary", "GetLatestMedia", HomeSection.RecentlyAdded)]
+    [InlineData("UserLibrary", "GetLatestMediaLegacy", HomeSection.RecentlyAdded)]
     [InlineData("Items", "GetResumeItems", HomeSection.ContinueWatching)]
+    [InlineData("Items", "GetResumeItemsLegacy", HomeSection.ContinueWatching)]
     [InlineData("TvShows", "GetNextUp", HomeSection.NextUp)]
     public async Task EachEndpoint_FollowsOnlyItsOwnSectionSetting(string controller, string action, HomeSection section)
     {
